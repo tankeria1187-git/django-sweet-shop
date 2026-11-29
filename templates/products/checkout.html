@@ -1,0 +1,189 @@
+{% extends 'base.html' %}
+
+
+{% block title %}Оформление заказа{% endblock %}
+
+
+{% block content %}
+<div class="row">
+    <!-- Левая часть: Форма заказа -->
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white py-3">
+                <h4 class="card-title mb-0 fw-bold">Оформление заказа</h4>
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+            
+                    <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label class="form-label fw-bold">Имя *</label>
+            <input type="text" name="first_name" class="form-control"
+                   value="{{ initial_data.first_name }}" required>
+                </div>
+                
+                <div class="col-md-6 mb-3">
+            <label class="form-label fw-bold">Фамилия *</label>
+            <input type="text" name="last_name" class="form-control"
+                   value="{{ initial_data.last_name }}" required>
+                </div>
+            </div>
+            
+            <div class="mb-3">
+                <label class="form-label fw-bold">Email *</label>
+                <input type="email" name="email" class="form-control"
+                       value="{{ initial_data.email }}" required>
+            </div>
+            
+            <div class="mb-3">
+                <label class="form-label fw-bold">Телефон *</label>
+                <input type="tel" name="phone" class="form-control" placeholder="+7 (999) 000-00-00" required>
+            </div>
+            
+            <div class="mb-3">
+                <label class="form-label fw-bold">Адрес доставки *</label>
+                <textarea name="address" class="form-control" rows="3" required placeholder="Город, улица, дом, квартира..."></textarea>
+            </div>
+            
+            <div class="mb-3">
+                <label class="form-label fw-bold">Примечания к заказу</label>
+                <textarea name="notes" class="form-control" rows="2"
+                  placeholder="Например: позвонить за час до доставки, требуется бесконтактная доставка..."></textarea>
+            </div>
+            
+            <!-- Блок ввода промокода -->
+            <div class="mb-4">
+                <label class="form-label fw-bold">Промокод</label>
+                <div class="input-group">
+                    <input type="text"
+                   name="discount_code"
+                   class="form-control"
+                   placeholder="Введите промокод, если есть"
+                   value="{{ applied_discount_code }}">
+            <button class="btn btn-outline-secondary" type="button" id="apply-discount-btn">Применить</button>
+                </div>
+            </div>
+
+            <!-- Блок для сообщений о применении промокода -->
+            <div id="discount-message" class="mt-3" style="display: none;"></div>
+            
+            <div class="d-grid">
+                <button type="submit" class="btn btn-success btn-lg fw-bold">
+            Подтвердить заказ
+                </button>
+            </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Правая часть: Блок "Ваш заказ" и "Информация о доставке" -->
+    <div class="col-lg-4">
+        <!-- Блок "Ваш заказ" -->
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-header bg-light py-3">
+                <h5 class="card-title mb-0 fw-bold text-dark">Ваш заказ</h5>
+            </div>
+            <div class="card-body p-4">
+                {% for item in cart_items %}
+                <div class="d-flex justify-content-between align-items-start mb-3 pb-3 border-bottom">
+                    <!-- Левая часть: Товар и детали -->
+            <div class="w-100">
+                <h6 class="fw-bold mb-1 text-dark">{{ item.product.name }}</h6>
+                <small class="text-muted">
+                    {{ item.quantity }} × {{ item.product.price }} руб.
+                </small>
+            </div>
+
+            <!-- Правая часть: Итоговая сумма за позицию -->
+            <div class="text-end">
+                <span class="text-dark fs-6 fw-normal">{{ item.total_price }} руб.</span>
+            </div>
+                </div>
+                {% endfor %}
+                
+                <hr class="my-4 opacity-25">
+                <!-- Итоговая сумма -->
+                <div class="d-flex justify-content-between align-items-end">
+            <span class="fs-5 fw-bold text-dark">Итого:</span>
+            <span class="fs-5 fw-bold text-dark" id="total-price">{{ total_price }} руб.</span>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Блок "Информация о доставке" -->
+        <div class="card border-0 shadow-sm">
+            <div class="card-body p-4">
+                <h6 class="fw-bold mb-3">Информация о доставке</h6>
+                <ul class="list-unstyled small text-muted">
+            <li class="mb-2"><i class="bi bi-clock"></i> Доставка осуществляется в течение 2–3 рабочих дней.</li>
+            <li class="mb-2"><i class="bi bi-phone"></i> С вами свяжется менеджер для подтверждения заказа.</li>
+            <li><i class="bi bi-geo-alt"></i> Стоимость доставки рассчитывается отдельно (если применимо).</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const discountInput = document.querySelector('input[name="discount_code"]');
+    const applyBtn = document.getElementById('apply-discount-btn');
+    const totalPriceElement = document.getElementById('total-price');
+    const discountMessage = document.getElementById('discount-message');
+    const csrftoken = document.querySelector('[name="csrfmiddlewaretoken"]').value;
+
+
+    // Функция применения скидки
+    function applyDiscount(code) {
+        fetch('/products/cart/apply-discount/', {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': csrftoken,
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ code: code })
+        })
+        .then(response => {
+            if (!response.ok) throw new Error(`HTTP error! Status: ${response.status}`);
+            return response.json();
+        })
+        .then(data => {
+            if (data.status === 'success') {
+                totalPriceElement.textContent = data.final_price + ' руб.';
+                discountMessage.textContent = data.message;
+                discountMessage.className = 'alert alert-success mt-3';
+                discountMessage.style.display = 'block';
+            } else {
+                discountMessage.textContent = data.message;
+                discountMessage.className = 'alert alert-danger mt-3';
+                discountMessage.style.display = 'block';
+            }
+        })
+        .catch(error => {
+            console.error('Ошибка при применении промокода:', error);
+            discountMessage.textContent = 'Ошибка при проверке промокода. Попробуйте ещё раз.';
+            discountMessage.className = 'alert alert-danger mt-3';
+            discountMessage.style.display = 'block';
+        });
+    }
+
+    // Слушаем нажатие кнопки "Применить"
+    if (applyBtn) {
+        applyBtn.addEventListener('click', () => {
+            const code = discountInput.value.trim();
+            if (code) applyDiscount(code);
+        });
+    }
+
+    // Слушаем нажатие Enter в поле промокода
+    discountInput.addEventListener('keypress', function (e) {
+        if (e.key === 'Enter') {
+            const code = discountInput.value.trim();
+            if (code) applyDiscount(code);
+        }
+    });
+});
+</script>
+{% endblock %}

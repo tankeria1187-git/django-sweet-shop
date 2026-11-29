@@ -1,0 +1,75 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ product.name }} - Магазин{% endblock %}
+
+
+{% block content %}
+<div class="container my-4">
+    <!-- Название товара -->
+    <h1 class="text-center mb-4">{{ product.name }}</h1>
+
+    <!-- Фото слева, описание справа -->
+    <div class="row align-items-start">
+        <!-- Фото товара -->
+        <div class="col-md-6 mb-4 mb-md-0">
+            <div class="text-center">
+                {% if product.image %}
+                    <div style="height: 300px; display: flex; align-items: center; justify-content: center; background-color: #f8f9fa; border-radius: 8px; border: 1px solid #dee2e6; overflow: hidden;">
+                <img src="{{ product.image.url }}"
+                     alt="{{ product.name }}"
+                     style="max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain;">
+            </div>
+                {% else %}
+                <div class="bg-light d-flex align-items-center justify-content-center"
+                     style="height: 300px; border-radius: 8px;">
+                <span class="text-muted">Нет изображения</span>
+            </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Описание товара -->
+        <div class="col-md-6">
+            <div class="product-description">
+                <p class="lead">{{ product.description }}</p>
+
+                <!-- Характеристики (опционально) -->
+                {% if product.category %}
+                    <p><strong>Категория:</strong> {{ product.category.name }}</p>
+                {% endif %}
+                {% if product.manufacturer %}
+                    <p>
+                        <strong>Производитель:</strong>
+                        <a href="{% url 'manufacturer_products' product.manufacturer.id %}">
+                        {{ product.manufacturer.name }}
+                    </a>
+                    </p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Цена и кнопка — теперь внутри колонки с фото, под изображением -->
+    <div class="row">
+        <div class="col-md-6">
+            <div class="text-center mt-3">
+                <!-- Цена -->
+                <h3 class="text-primary mb-2">
+                    <strong>{{ product.price }} руб.</strong>
+                </h3>
+
+                <!-- Кнопка "Добавить в корзину" -->
+                <form method="post" action="{% url 'add_to_cart' product.id %}">
+                    {% csrf_token %}
+                    <input type="hidden" name="quantity" value="1">
+                    <button type="submit"
+                            class="btn btn-sweet"
+                            style="min-width: 220px; padding: 12px 24px; font-size: 1rem;">
+                        Добавить в корзину
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

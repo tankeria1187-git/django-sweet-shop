@@ -1,0 +1,298 @@
+{% extends 'base.html' %}
+
+
+{% block title %}О компании — Сладкий мир{% endblock %}
+
+
+{% block extra_css %}
+<style>
+    /* Подключение шрифтов в блоке стилей (альтернатива <link> в <head>) */
+    @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Cormorant+Garamond:ital@1&display=swap');
+
+    .company-header {
+        background: linear-gradient(135deg, #89c9e9 0%, #f8b4b4 100%); /* нежно‑голубой → розовый */
+        color: white;
+        padding: 4rem 2rem;
+        text-align: center;
+        border-radius: 0 0 2rem 2rem;
+        margin-bottom: 3rem;
+    }
+
+    .philosophy-section {
+        background-color: #e6f4f9; /* очень светлый голубой */
+        padding: 2.5rem;
+        border-radius: 1.5rem;
+        margin: 2rem 0;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .philosophy-section::before {
+        content: "";
+        position: absolute;
+        top: -20px;
+        right: -20px;
+        width: 80px;
+        height: 80px;
+        background: rgba(248, 180, 180, 0.3); /* полупрозрачный розовый */
+        border-radius: 50%;
+    }
+
+    .benefits-list li {
+        padding: 1rem;
+        margin-bottom: 0.8rem;
+        background: white;
+        border-left: 4px solid #e58a8a; /* насыщенный розовый */
+        border-radius: 0 8px 8px 0;
+        box-shadow: 0 4px 12px rgba(137, 201, 233, 0.15); /* тень в голубых тонах */
+        transition: all 0.3s ease;
+    }
+
+    .benefits-list li:hover {
+        transform: translateX(5px);
+        box-shadow: 0 6px 16px rgba(137, 201, 233, 0.25);
+    }
+
+    .location-card {
+        background: linear-gradient(145deg, white 0%, #e6f4f9 100%); /* белый → голубой */
+        border-radius: 1.5rem;
+        padding: 2.5rem;
+        box-shadow: 0 15px 35px rgba(137, 201, 233, 0.1);
+        border: none;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .location-card::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 5px;
+        height: 100%;
+        background: linear-gradient(to bottom, #89c9e9, #f8b4b4); /* градиент голубой → розовый */
+    }
+
+    .highlight {
+        color: #e58a8a; /* розовый для акцентов */
+        font-weight: 600;
+    }
+
+    .lead {
+        color: #555;
+        font-size: 1.1rem;
+    }
+
+    .contact-link {
+        color: #e58a8a; /* розовый цвет ссылок */
+        text-decoration: none;
+        font-weight: 500;
+    }
+
+    .contact-link:hover {
+        color: #6bb3e0; /* голубой при наведении */
+        text-decoration: underline;
+    }
+
+    .cta-button {
+    background: linear-gradient(90deg, #f8b4b4, #89c9e9); /* розовый → голубой */
+    color: white; /* белый текст по умолчанию */
+    border: none;
+    padding: 14px 40px;
+    border-radius: 50px;
+    text-decoration: none;
+    font-weight: bold;
+    font-size: 1.1rem;
+    display: inline-block;
+    transition: all 0.3s ease; /* плавный переход для всех свойств */
+    box-shadow: 0 5px 15px rgba(137, 201, 233, 0.3);
+    }
+
+    .cta-button:hover {
+        transform: translateY(-3px); /* кнопка слегка поднимается */
+        box-shadow: 0 8px 20px rgba(137, 201, 233, 0.4); /* тень усиливается */
+        color: #6bb3e0; /* текст становится голубым при наведении */
+    }
+
+    /* Новые стили для улучшенной структуры */
+    .section-spacer {
+        margin: 4rem 0;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <!-- Заголовок и вступление с градиентным фоном -->
+    <header class="company-header">
+        <div class="row">
+            <div class="col-12 text-center">
+                <h1 class="display-4 mb-3" style="
+                    font-family: 'Playfair Display', serif;
+            font-weight: 700;
+            color: #e58a8a;
+            text-shadow: 2px 2px 4px rgba(137, 201, 233, 0.3);
+            letter-spacing: 0.5px;
+                ">
+                    О компании «Сладкий мир»
+                </h1>
+                <p class="lead mb-0" style="
+            font-family: 'Cormorant Garamond', serif;
+            font-style: italic;
+            color: rgba(255, 255, 255, 0.95);
+            font-size: 1.3rem;
+                ">
+                    Путешествие в царство изысканных сладостей
+                </p>
+            </div>
+        </div>
+    </header>
+
+    <!-- Пометка о демо -->
+    <div class="text-center text-muted mb-4" style="background: #e6f4f9; padding: 12px; border-radius: 8px;">
+        <strong>Демо-проект.</strong>
+        Магазин «Сладкий мир» вымышленный, контакты и адреса — пример, не реальные.
+    </div>
+
+    <!-- Философия компании и преимущества рядом -->
+    <div class="row section-spacer">
+        <!-- Философия -->
+        <div class="col-md-6 mb-4">
+            <section class="philosophy-section">
+                <div class="text-center mb-4">
+                    <h2 class="h3">Наша философия</h2>
+                    <p class="text-muted">Каждая конфета — это кусочек счастья</p>
+                </div>
+                <p class="text-center">В «Сладком мире» мы убеждены: сладости — не просто десерт, а источник радости, тёплых воспоминаний и поводов для улыбок. Наша миссия — дарить вам эти волшебные моменты через вкуснейшие конфеты от лучших производителей.</p>
+                <p class="text-center">Мы тщательно отбираем ассортимент, сотрудничая только с проверенными кондитерскими фабриками и мастерами‑ремесленниками. Каждая партия сладостей проходит строгую дегустацию и контроль качества перед тем, как попасть на наши прилавки.</p>
+                <p class="text-center">Для нас важно, чтобы каждый визит в «Сладкий мир» становился маленьким праздником — с ароматом шоколада, нотками карамели и морем положительных эмоций.</p>
+            </section>
+        </div>
+
+
+        <!-- Преимущества -->
+        <div class="col-md-6">
+            <section>
+                <div class="mb-4 text-center">
+                    <h2 class="h3">Почему выбирают «Сладкий мир»?</h2>
+                </div>
+                <ul class="benefits-list list-unstyled">
+                    <li>
+                        <strong>Безупречное качество</strong> — работаем исключительно с официальными поставщиками, гарантируем подлинность и свежесть продукции.
+                    </li>
+            <li>
+                        <strong>Широкий ассортимент</strong> — от классических шоколадных конфет до авторских десертов ручной работы.
+            </li>
+            <li>
+                        <strong>Экспертная консультация</strong> — наши кондитеры и продавцы помогут подобрать сладости под любой вкус и повод.
+            </li>
+                        <li>
+                <strong>Свежесть гарантирована</strong> — строгая система ротации товаров и контроль сроков годности.
+            </li>
+            <li>
+                <strong>Уютная атмосфера</strong> — наш магазин создан, чтобы вы получили удовольствие уже от самого процесса выбора.
+            </li>
+            <li>
+                <strong>Подарки и сюрпризы</strong> — тематические наборы, сезонные коллекции и эксклюзивные предложения.
+            </li>
+            <li class="highlight">
+                <strong>Программа лояльности</strong> — накопительные скидки и бонусы для постоянных покупателей: 10 % кэшбэка баллами + подарки на день рождения!
+            </li>
+        </ul>
+            </section>
+        </div>
+    </div>
+
+    <!-- Адреса магазинов и пунктов выдачи -->
+    <section class="mb-5">
+        <div class="row mb-4">
+            <div class="col-12 text-center">
+                <h2 class="h3">Адреса магазинов и пунктов выдачи</h2>
+            </div>
+        </div>
+
+        <div class="row justify-content-center">
+            <div class="col-md-8">
+                <div class="location-card">
+                    <h3 class="h5 text-center mb-4">«Сладкий мир» — ваш магазин изысканных сладостей</h3>
+
+                    <div class="row">
+                <div class="col-md-6">
+                    <address>
+                        <strong>Основной магазин:</strong><br>
+                ул. Ленина, 78, Самара<br>
+                <strong>Как найти:</strong> В 3 минутах ходьбы от центрального парка,<br> рядом с кафе «Шоколад»<br>
+                <strong>Телефон:</strong> <a href="tel:+78463334455" class="contact-link">+7 (846) 333-44-55</a><br>
+                <strong>Email:</strong> <a href="mailto:samara@sladkiy-mir.ru" class="contact-link">samara@sladkiy-mir.ru</a>
+            </address>
+                </div>
+                <div class="col-md-6">
+                    <div>
+                <strong>Режим работы:</strong><br>
+                Пн–Сб: 9:00–21:00<br>
+                Вс: 10:00–20:00<br><br>
+
+                <strong>Способы оплаты:</strong><br>
+                • Наличные<br>
+                • Банковские карты<br>
+                • Онлайн‑оплата на сайте<br>
+                • Подарочные сертификаты «Сладкого мира»<br><br>
+
+                <strong>Дополнительные услуги:</strong><br>
+                • Упаковка подарков в фирменную упаковку<br>
+                • Консультации кондитера по подбору сладостей<br>
+                • Формирование сладких корзин на заказ<br>
+                • Дегустация новинок ассортимента
+            </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Дополнительные точки продаж -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <h4 class="text-center mb-3">Другие точки продаж в Самаре</h4>
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <div class="card h-100" style="border-left: 4px solid #f8b4b4;">
+                <div class="card-body">
+                    <h5 class="card-title">ТЦ «Центральный»</h5>
+            <p class="card-text">
+                <strong>Адрес:</strong> пр. Кирова, 115, 1 этаж<br>
+                <strong>Время работы:</strong> 10:00–22:00 ежедневно<br>
+                <strong>Особенности:</strong> Пункт самовывоза онлайн‑заказов
+            </p>
+                </div>
+            </div>
+                </div>
+                <div class="col-md-6 mb-3">
+            <div class="card h-100" style="border-left: 4px solid #89c9e9;">
+                <div class="card-body">
+            <h5 class="card-title">Пункт выдачи у метро «Гагаринская»</h5>
+            <p class="card-text">
+                <strong>Адрес:</strong> ул. Гагарина, 25<br>
+                <strong>Время работы:</strong> 8:00–23:00 ежедневно<br>
+                <strong>Особенности:</strong> Экспресс‑выдача заказов за 5 минут
+            </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</section>
+
+<!-- Призыв к действию -->
+<section class="text-center my-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8 col-md-10">
+            <h3 class="h4 mb-3">Приходите в гости!</h3>
+            <p class="lead">Мы всегда рады видеть вас в «Сладком мире» — месте, где сбываются сладкие мечты!</p>
+            <a href="{% url 'product_list' %}" class="btn-sweet w-100">
+                Перейти в каталог сладостей
+            </a>
+        </div>
+    </div>
+</section>
+</div>
+{% endblock %}

@@ -1,0 +1,137 @@
+{% extends 'base.html' %}
+
+{% block title %}Заказ №{{ order.id }} - Сладкий мир{% endblock %}
+
+{% block content %}
+<div class="container my-4">
+  <!-- Заголовок и статус -->
+  <div class="text-center mb-4">
+    <h1>Заказ №{{ order.id }}</h1>
+    {% if order.status == 'pending' %}
+      <span class="badge bg-warning fs-5">Ожидает обработки</span>
+    {% elif order.status == 'processing' %}
+      <span class="badge bg-info fs-5">В обработке</span>
+    {% elif order.status == 'shipped' %}
+      <span class="badge bg-primary fs-5">Отправлен</span>
+    {% elif order.status == 'delivered' %}
+      <span class="badge bg-success fs-5">Доставлен</span>
+    {% else %}
+      <span class="badge bg-secondary fs-5">Отменён</span>
+    {% endif %}
+  </div>
+
+  <!-- Основная информация о заказе -->
+  <div class="card mb-4">
+    <div class="card-header bg-light">
+      <h5 class="mb-0">Информация о заказе</h5>
+    </div>
+    <div class="card-body">
+      <div class="row">
+        <div class="col-md-6">
+          <p>
+            <strong>Дата создания:</strong> {{ order.created_at|date:"d.m.Y H:i" }}
+          </p>
+        </div>
+        <div class="col-md-6">
+          <p>
+            <strong>Общая стоимость:</strong>
+            <span class="text-success fw-bold">{{ order.total_price }} руб.</span>
+          </p>
+          <p><strong>Email:</strong> {{ order.email }}</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Информация о доставке -->
+  <div class="card mb-4">
+    <div class="card-header bg-light">
+      <h5 class="mb-0">Доставка</h5>
+    </div>
+    <div class="card-body">
+      <address>
+        <strong>Получатель:</strong><br />
+        {{ order.first_name }} {{ order.last_name }}<br />
+        <strong>Адрес доставки:</strong><br />
+        {{ order.address }}<br />
+      </address>
+      <p><strong>Телефон:</strong> {{ order.phone }}</p>
+      {% if order.notes %}
+        <p><strong>Примечания к заказу:</strong> {{ order.notes }}</p>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Список позиций заказа -->
+  <div class="card mb-4">
+    <div class="card-header bg-light">
+      <h5 class="mb-0">Состав заказа</h5>
+    </div>
+    <div class="card-body">
+      <div class="table-responsive">
+        <table class="table table-striped">
+          <thead>
+            <tr>
+              <th>Товар</th>
+              <th class="text-center">Количество</th>
+              <th class="text-end">Цена за ед.</th>
+              <th class="text-end">Сумма</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for item in order.items.all %}
+            <tr>
+              <td>
+                <div class="d-flex align-items-center">
+                  {% if item.product.image %}
+                    <img
+              src="{{ item.product.image.url }}"
+              alt="{{ item.product.name }}"
+              class="me-3 rounded"
+              style="width: 60px; height: 60px; object-fit: cover"
+            />
+          {% else %}
+            <div
+              class="me-3 bg-light rounded d-flex align-items-center justify-content-center"
+              style="width: 60px; height: 60px"
+            >
+              <span class="text-muted">Нет фото</span>
+            </div>
+          {% endif %}
+          <div>
+            <strong>{{ item.product.name }}</strong><br />
+            <small class="text-muted">{{ item.product.category.name }}</small>
+          </div>
+        </div>
+      </td>
+      <td class="text-center">{{ item.quantity }}</td>
+      <td class="text-end">{{ item.price }} руб.</td>
+      <td class="text-end">
+        <strong>{{ item.get_total_price }} руб.</strong>
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+  <tfoot>
+    <tr>
+      <th colspan="3" class="text-end">Итого:</th>
+      <th class="text-end text-success fw-bold">
+        {{ order.total_price }} руб.
+      </th>
+    </tr>
+  </tfoot>
+</table>
+</div>
+</div>
+</div>
+
+<!-- Кнопка возврата -->
+<div class="text-center mt-4">
+  <a href="{% url 'order_list' %}"
+     class="btn btn-sweet"
+     style="min-width: 220px; padding: 12px 24px; font-size: 1rem;">
+    ← К списку заказов
+  </a>
+</div>
+</div>
+{% endblock %}

@@ -1,0 +1,128 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ category.name }}{% endblock %}
+
+
+{% block content %}
+<div class="row">
+  <div class="col-12">
+    <h1>{{ category.name }}</h1>
+    <p class="text-muted">Найдено товаров: {{ products|length }}</p>
+  </div>
+</div>
+
+<!-- Фильтры и поиск -->
+<div class="row mb-4">
+  <div class="col-md-8">
+    <form method="get" class="d-flex">
+      <input
+        type="text"
+        name="q"
+        class="form-control me-2"
+        placeholder="Поиск в категории..."
+        value="{{ request.GET.q }}"
+      />
+      <button type="submit" class="btn-sweet">Найти</button>
+    </form>
+  </div>
+  <div class="col-md-4">
+    <select class="form-select" id="sort-select">
+      <option value="?sort=name&q={{ search_query }}" {% if request.GET.sort == 'name' %}selected{% endif %}>Сортировка: по названию</option>
+      <option value="?sort=price&q={{ search_query }}" {% if request.GET.sort == 'price' %}selected{% endif %}>Сортировка: по цене (возр.)</option>
+      <option value="?sort=-price&q={{ search_query }}" {% if request.GET.sort == '-price' %}selected{% endif %}>Сортировка: по цене (убыв.)</option>
+      <option value="?sort=-created_at&q={{ search_query }}" {% if request.GET.sort == '-created_at' or not request.GET.sort %}selected{% endif %}>Сортировка: по новизне</option>
+    </select>
+  </div>
+</div>
+
+<!-- Сетка товаров -->
+<div class="row">
+  {% for product in products %}
+  <div class="col-lg-3 col-md-4 col-sm-6 mb-4">
+    <div class="card product-card h-100" style="border: 1px solid #dee2e6; transition: transform 0.2s;">
+      <a href="{% url 'product_detail' product.id %}" class="product-link">
+        <div style="height: 200px; display: flex; align-items: center; justify-content: center; background-color: #f8f9fa; border-bottom: 1px solid #dee2e6;">
+          {% if product.image %}
+            <img src="{{ product.image.url }}"
+                 style="max-width: 100%; max-height: 100%; width: auto; height: auto;"
+                 alt="{{ product.name }}">
+          {% else %}
+            <div style="text-align: center; color: #6c757d; font-style: italic;">
+              Нет изображения
+            </div>
+          {% endif %}
+        </div>
+      </a>
+      <div class="card-body d-flex flex-column">
+        <h5 class="card-title">
+          <a href="{% url 'product_detail' product.id %}" class="text-decoration-none" style="color: var(--sweet-blue);">
+            {{ product.name }}
+          </a>
+        </h5>
+        <p class="card-text flex-grow-1">{{ product.description|truncatewords:10 }}</p>
+        <div class="mt-auto">
+          <p class="card-text">
+            <strong style="color: var(--accent-pink);">{{ product.price }} руб.</strong>
+          </p>
+          <div class="d-grid gap-2">
+            <form method="post" action="{% url 'add_to_cart' product.id %}">
+              {% csrf_token %}
+              <input type="hidden" name="quantity" value="1">
+              <button type="submit" class="btn-sweet">В корзину</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  {% empty %}
+  <div class="col-12 text-center py-5">
+    <p class="text-muted">В этой категории пока нет товаров</p>
+  </div>
+  {% endfor %}
+</div>
+
+<!-- Пагинация -->
+{% if page_obj.has_other_pages %}
+<nav aria-label="Пагинация" class="mt-4">
+  <ul class="pagination justify-content-center">
+    {% if page_obj.has_previous %}
+      <li class="page-item">
+        <a class="page-link" href="?page={{ page_obj.previous_page_number }}&q={{ search_query }}&sort={{ request.GET.sort }}">← Назад</a>
+      </li>
+    {% else %}
+      <li class="page-item disabled"><span class="page-link">← Назад</span></li>
+    {% endif %}
+
+    {% for num in page_obj.paginator.page_range %}
+      {% if page_obj.number == num %}
+        <li class="page-item active"><span class="page-link">{{ num }}</span></li>
+      {% else %}
+        <li class="page-item">
+          <a class="page-link" href="?page={{ num }}&q={{ search_query }}&sort={{ request.GET.sort }}">{{ num }}</a>
+        </li>
+      {% endif %}
+    {% endfor %}
+
+    {% if page_obj.has_next %}
+      <li class="page-item">
+        <a class="page-link" href="?page={{ page_obj.next_page_number }}&q={{ search_query }}&sort={{ request.GET.sort }}">Вперёд →</a>
+      </li>
+    {% else %}
+      <li class="page-item disabled"><span class="page-link">Вперёд →</span></li>
+    {% endif %}
+  </ul>
+</nav>
+{% endif %}
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  var sortSelect = document.getElementById('sort-select');
+  if (sortSelect) {
+    sortSelect.addEventListener('change', function() {
+      window.location.href = this.value;
+    });
+  }
+});
+</script>
+{% endblock %}
